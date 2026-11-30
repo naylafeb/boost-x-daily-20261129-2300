@@ -46,9 +46,12 @@ function handOver(posts: PostsFile, outputDir: string): void {
   );
 }
 
+const DEFAULT_BOT_DIR = '/bot';
+const DEFAULT_OUTPUT_DIR = '/output';
+
 function main(): void {
-  const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  const botDir = process.env.MAKEFUN_BOT_DIR ?? DEFAULT_BOT_DIR;
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? DEFAULT_OUTPUT_DIR;
   const posts = assertPostsShape(JSON.parse(readPostsText(botDir)));
   handOver(posts, outputDir);
 }
