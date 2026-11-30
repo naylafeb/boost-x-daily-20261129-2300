@@ -15,12 +15,17 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-function readPostsFile(botDir: string): { posts: string[] } {
+type PostsFile = { posts: string[] };
+
+function readPostsText(botDir: string): string {
   const source = join(botDir, 'POSTS.json');
   if (!existsSync(source)) {
     throw new Error(`POSTS.json not found in ${botDir}`);
   }
-  const parsed: unknown = JSON.parse(readFileSync(source, 'utf8'));
+  return readFileSync(source, 'utf8');
+}
+
+function assertPostsShape(parsed: unknown): PostsFile {
   if (
     typeof parsed !== 'object' ||
     parsed === null ||
@@ -29,19 +34,23 @@ function readPostsFile(botDir: string): { posts: string[] } {
   ) {
     throw new Error('POSTS.json must be an object with a posts array of strings');
   }
-  return parsed as { posts: string[] };
+  return parsed as PostsFile;
 }
 
-function main(): void {
-  const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  const posts = readPostsFile(botDir);
+function handOver(posts: PostsFile, outputDir: string): void {
   mkdirSync(outputDir, { recursive: true });
   writeFileSync(
     join(outputDir, 'POSTS.json'),
     JSON.stringify(posts, null, 2) + '\n',
     'utf8',
   );
+}
+
+function main(): void {
+  const botDir = process.env.MAKEFUN_BOT_DIR ?? '/bot';
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+  const posts = assertPostsShape(JSON.parse(readPostsText(botDir)));
+  handOver(posts, outputDir);
 }
 
 try {
